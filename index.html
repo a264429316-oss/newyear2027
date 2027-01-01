@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Infinite Surprise Box</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--gold:#ffd577;--text:#fff6e6;color-scheme:dark}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 60%,#3b1870 0,#15104a 45%,#070820 100%);color:var(--text);font-family:'Nunito Sans',system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:5}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:64px 20px 28px}
+h1{font:italic 400 clamp(1.5rem,6.5vw,2.4rem)/1.3 Fraunces,Georgia,serif;max-width:18ch;min-height:2.6em;text-shadow:0 0 24px #b47cff99;z-index:2}
+#stage{position:relative;width:100%;flex:1;perspective:900px;cursor:pointer;border:0;background:none}
+#stage:focus-visible{outline:2px dashed var(--gold);border-radius:24px}
+.halo{position:absolute;left:50%;top:55%;width:min(90vw,460px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,var(--glow,#ffd57766),transparent 65%);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.15;opacity:.7}}
+.mover,.float,.box{position:absolute;left:50%;top:55%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);transform-style:preserve-3d}
+.float,.box{left:0;top:0;margin:0}
+.float{animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -12px}}
+.box{transform:rotateX(-24deg) rotateY(-35deg)}
+.f,.lid,.lid i,.bow{position:absolute;display:block}
+.f{inset:0;background:linear-gradient(90deg,transparent 42%,#a87519 42%,#ffe9a8 50%,#a87519 58%,transparent 58%),linear-gradient(160deg,var(--a),var(--b));border:1px solid #ffe3a066;box-shadow:inset 0 0 30px #0005}
+.lid{inset:0;transform-style:preserve-3d}
+.lid i{left:-3%;width:106%;height:20%;top:-4%;background:linear-gradient(90deg,transparent 42%,#b98220 42%,#fff0bd 50%,#b98220 58%,transparent 58%),var(--a);border:1px solid #ffe3a0aa}
+.lid i.top{height:106%;top:-57%;background:linear-gradient(90deg,transparent 42%,#ffe29a 42% 58%,transparent 58%),linear-gradient(transparent 42%,#f1bd52 42% 58%,transparent 58%),linear-gradient(135deg,var(--a),var(--b))}
+.bow{left:50%;top:-4%;width:0;height:0;transform-style:preserve-3d}
+.bow b{position:absolute;bottom:0;right:0;width:calc(var(--s)*.3);height:calc(var(--s)*.22);border:calc(var(--s)*.055) solid var(--gold);border-radius:50% 50% 5% 50%;transform-origin:100% 100%;transform:rotate(12deg);filter:drop-shadow(0 0 8px #ffb)}
+.bow b+b{right:auto;left:0;border-radius:50% 50% 50% 5%;transform-origin:0 100%;transform:rotate(-12deg)}
+.card{z-index:2;width:min(100%,420px);min-height:92px;padding:16px 20px;border-radius:24px;background:#ffffff12;border:1px solid #ffffff30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-content:center;line-height:1.5;font-size:1.05rem}
+.card small{display:block;color:var(--gold);margin-top:4px;font-weight:600}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{scale:.7;opacity:0}}
+button.ui{font:600 1rem 'Nunito Sans',sans-serif;color:var(--text);background:#ffffff18;border:1px solid #ffd57788;border-radius:99px;padding:10px 18px;cursor:pointer}
+#mute{position:fixed;z-index:9;right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
+#flash{position:fixed;inset:0;background:#fff4cf;opacity:0;pointer-events:none;z-index:8}
+#end{position:fixed;inset:0;z-index:4;overflow:auto;display:none;padding:76px 20px 48px}
+#end>*{max-width:520px;margin:0 auto 18px;animation:rise 1.4s both}
+@keyframes rise{from{opacity:0;translate:0 40px;filter:blur(10px)}}
+h2{font:700 clamp(2.5rem,12vw,4.4rem)/1.05 Fraunces,Georgia,serif;background:linear-gradient(100deg,#b9822a,#fff3c4,#ffc95e,#fff3c4,#b9822a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffbe4d77);animation:rise 1.4s both,shine 5s linear infinite!important}
+@keyframes shine{to{background-position:-250% 0}}
+#end .card{display:block;font:400 1.08rem/1.7 Fraunces,Georgia,serif;background:#0d0b3599;padding:24px}
+.card p+p{margin-top:14px}
+@media(prefers-reduced-motion:reduce){.float,.halo,h2{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main id="main">
+<h1 id="title" aria-live="polite">Someone has a little surprise for you...</h1>
+<div id="stage" role="button" tabindex="0" aria-label="Open the gift"><div class="halo"></div></div>
+<div class="card" id="note" aria-live="polite">Tap to unwrap your happiness ❤️</div>
+</main>
+<section id="end">
+<h2>✨ HAPPY<br>NEW YEAR<br>2027 ✨</h2>
+<div class="card" style="animation-delay:1.2s">
+<p>May this year bring you countless reasons to smile, beautiful memories to cherish, dreams that turn into reality and happiness that never ends.</p>
+<p>No matter how many years pass, I hope we continue creating unforgettable memories together.</p>
+<p>Thank you for being a special part of my journey. Here’s to another year of laughter, craziness, happiness and friendship.</p>
+<p>May your 2027 be as wonderful as you deserve. ❤️</p>
+</div>
+<div style="animation-delay:2.5s"><button class="ui" id="replay">🎁 Replay the surprise</button></div>
+</section>
+<canvas id="fx"></canvas>
+<div id="flash"></div>
+<button class="ui" id="mute" aria-pressed="false">🔊 Sound on</button>
+<script>
+const $=id=>document.getElementById(id), R=(a,b)=>a+Math.random()*(b-a);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LV=[
+ {a:'#8b3fe0',b:'#3a1378',g:'#b47cff77',t:'Ooh, you opened it!',m:'But did you really think one box was enough? 😏',s:'There’s something inside...'},
+ {a:'#2f6bff',b:'#101c6e',g:'#5b9bff77',t:'A smile, unlocked 😊',m:'You make ordinary days feel like the good ones.',s:'Keep unwrapping'},
+ {a:'#e0458f',b:'#68134f',g:'#ff6fb577',t:'Memory vault opened 📸',m:'All those silly jokes nobody else understands? Treasures.',s:'It goes deeper...'},
+ {a:'#14a6a0',b:'#0b3d5c',g:'#4ff0dc66',t:'Friendship level: legendary 🏆',m:'Warning: the next one is tiny, but very powerful.',s:'Dare you to open it'},
+ {a:'#e8ad3d',b:'#7a4a0c',g:'#ffd577aa',t:'This is the last one... I promise ✨',m:'Tap three times to set the magic free.',s:'Ready?' }];
+const FACES=['translateZ(H)','rotateY(180deg) translateZ(H)','rotateY(90deg) translateZ(H)','rotateY(-90deg) translateZ(H)'];
+let level=0,busy=false,taps=0,mover,finale=false,timers=[];
+
+let ac,master,muted=false,beat=0,next=0;
+function audio(){
+ if(ac){ac.resume();return}
+ const C=window.AudioContext||window.webkitAudioContext; if(!C)return;
+ ac=new C(); master=ac.createGain(); master.gain.value=muted?0:.7; master.connect(ac.destination);
+ next=ac.currentTime+.1;
+ setInterval(()=>{
+  if(next<ac.currentTime)next=ac.currentTime;
+  while(next<ac.currentTime+.5){
+   const ch=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]][(beat>>3)%4];
+   tone(ch[[0,1,2,3,2,1,3,2][beat%8]]*2,next,1.2,.07);
+   if(beat%8==0)ch.slice(0,3).forEach(f=>tone(f/2,next,3.4,.045,'triangle',.8));
+   beat++; next+=.42;
+  }
+ },120);
+}
+function tone(f,t,d,v,type='sine',att=.01){
+ const o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(master);o.start(t);o.stop(t+d);
+}
+const chime=n=>ac&&[523,659,784,988,1175,1568].forEach((f,i)=>tone(f*(1+n*.06),ac.currentTime+i*.07,.9,.13,n%2?'triangle':'sine'));
+const boom=()=>ac&&(tone(R(60,100),ac.currentTime,.7,.25),[1,2,3,4,5].forEach(i=>tone(R(1500,3500),ac.currentTime+i*.06,.15,.025,'triangle')));
+$('mute').onclick=()=>{muted=!muted;audio();if(master)master.gain.value=muted?0:.7;$('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on';$('mute').setAttribute('aria-pressed',muted)};
+
+function makeBox(){
+ const L=LV[level], s=Math.min(innerWidth*.52,innerHeight*.26,230)*(1-level*.11);
+ const m=document.createElement('div'); m.className='mover';
+ m.style.cssText=`--s:${s}px;--a:${L.a};--b:${L.b}`;
+ const face=(c,t)=>`<div class="f ${c}" style="transform:${t.replace('H',s/2+'px')}"></div>`;
+ const rim=FACES.map(t=>`<i style="transform:${t.replace('H',s*.53+'px')}"></i>`).join('');
+ m.innerHTML=`<div class="float"><div class="box">${FACES.map(t=>face('wall',t)).join('')}${face('bottom','rotateX(-90deg) translateZ(H)')}<div class="lid">${rim}<i class="top" style="transform:rotateX(90deg)"></i><div class="bow"><b></b><b></b></div></div></div></div>`;
+ $('stage').append(m); $('stage').querySelector('.halo').style.setProperty('--glow',L.g);
+ return m;
+}
+const anim=(el,frames,o)=>el.animate(frames,{duration:1000,fill:'forwards',easing:'cubic-bezier(.3,.8,.3,1)',...(typeof o=='number'?{duration:o}:o)});
+const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
+function say(title,html){for(const [id,v] of [['title',title],['note',html]]){const e=$(id);e.innerHTML=v;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+const shake=(el,k)=>anim(el,[0,-1,1,-1,1,0].map(d=>({transform:`rotate(${d*k}deg) scale(${1+Math.abs(d)*.03})`})),{duration:450,fill:'none'});
+
+function openLid(m){
+ const s=m.offsetWidth, lid=m.querySelector('.lid');
+ const up=t=>[{transform:'none',opacity:1},{transform:`translateY(${-s*.35}px)`,opacity:1,offset:.3},{transform:t,opacity:0}];
+ if(level==1)anim(lid,up(`translateY(${-s*1.6}px) rotateY(720deg) scale(.3)`),1200);
+ else if(level==2){lid.style.transformOrigin=`50% 0 ${-s/2}px`;anim(lid,[{transform:'rotateX(0)'},{transform:'rotateX(-12deg)',offset:.2},{transform:'rotateX(125deg)'}],1100)}
+ else{anim(lid,up(`translate3d(${level==0?s:0}px,${-s*1.7}px,0) rotateX(60deg) rotateZ(${level?0:50}deg)`),1100);
+  if(level==3)m.querySelectorAll('.wall').forEach(w=>{const base=w.style.transform;anim(w,[{transform:base},{transform:`${base} translateY(${s/2}px) rotateX(-95deg) translateY(${-s/2}px)`}],1100)})}
+}
+
+async function tap(){
+ audio(); if(busy||finale)return;
+ const m=mover, s=m.offsetWidth, r=m.getBoundingClientRect(), x=r.left+s/2, y=r.top+s/2;
+ if(level==4&&++taps<3){chime(taps);shake(m,6*taps);burst(x,y,30*taps);say(taps==1?'It’s waking up...':'One more!!','Can you feel that? ✨');return}
+ busy=true; shake(m,7); await wait(420);
+ chime(level); openLid(m); burst(x,y-s/2,90);
+ await wait(calm?300:850);
+ if(level==4)return celebrate();
+ const L=LV[level];
+ say(L.t,`<div>${L.m}<small>${L.s}</small></div>`);
+ anim(m,[{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${s*.8}px) scale(1.4)`}],900);
+ level++; const n=mover=makeBox();
+ anim(n,[{transform:'scale(.15) rotateY(-540deg)',opacity:0},{transform:`translateY(${-s*.5}px) scale(1.15)`,opacity:1,offset:.65},{transform:'none',opacity:1}],{duration:1300,fill:'backwards'});
+ await wait(1200); m.remove(); busy=false;
+}
+$('stage').onclick=tap;
+$('stage').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
+
+function celebrate(){
+ anim($('flash'),[{opacity:0},{opacity:1,offset:.2},{opacity:0}],1600); boom();
+ timers.push(setTimeout(()=>{finale=true;$('main').style.visibility='hidden';$('end').style.display='block';$('end').scrollTop=0;chime(5);for(let i=0;i<5;i++)timers.push(setTimeout(firework,i*220))},350));
+}
+$('replay').onclick=()=>{
+ timers.forEach(clearTimeout);timers=[];parts=[];finale=busy=false;level=taps=0;
+ $('end').style.display='none';$('main').style.visibility='';mover.remove();start();
+ say('Someone has a little surprise for you...','Tap to unwrap your happiness ❤️');
+};
+function start(){mover=makeBox();anim(mover,[{transform:'translateY(-60vh)',opacity:0},{transform:'translateY(14px)',opacity:1,offset:.75},{transform:'none',opacity:1}],{duration:900,fill:'backwards'});
+ anim(mover.querySelector('.lid'),[{transform:'translateY(-70px)'},{transform:'translateY(-70px)',offset:.6},{transform:'none'}],{duration:1300,fill:'backwards'})}
+
+const sky=$('sky').getContext('2d'), fx=$('fx').getContext('2d'); let W,H,stars,parts=[],last=0;
+function size(){W=innerWidth;H=innerHeight;for(const c of [sky,fx]){const d=Math.min(devicePixelRatio,2);c.canvas.width=W*d;c.canvas.height=H*d;c.setTransform(d,0,0,d,0,0)}
+ stars=Array.from({length:110},(_,i)=>({x:R(0,W),y:R(0,H),r:i<35?R(1,2.6):R(.4,1.3),v:i<35?R(.15,.5):0,p:R(0,7),c:i<35?'#ffd577':'#fff'}))}
+addEventListener('resize',size);size();
+const COL=['#ffd577','#fff3c4','#ffb52e','#c58bff','#ff7ac2','#79b8ff'];
+function burst(x,y,n,c){for(let i=0;i<n;i++){const a=R(0,7),v=R(1,7);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:R(.008,.02),c:c||COL[i%COL.length],r:R(1,3.2)})}}
+function firework(){burst(R(W*.12,W*.88),R(H*.08,H*.55),calm?30:85,Math.random()<.65?'#ffd577':COL[~~R(1,6)]);boom()}
+function draw(t){
+ sky.clearRect(0,0,W,H);
+ for(const s of stars){s.y-=s.v;if(s.y<0)s.y=H;sky.globalAlpha=.55+.45*Math.sin(t/600+s.p);sky.fillStyle=s.c;sky.beginPath();sky.arc(s.x,s.y,s.r,0,7);sky.fill()}
+ fx.clearRect(0,0,W,H);fx.globalCompositeOperation='lighter';
+ parts=parts.filter(p=>p.l>0);
+ for(const p of parts){p.vx*=.975;p.vy=p.vy*.975+.06;p.x+=p.vx;p.y+=p.vy;p.l-=p.d;fx.globalAlpha=Math.max(p.l,0);fx.strokeStyle=p.c;fx.lineWidth=p.r;fx.lineCap='round';fx.beginPath();fx.moveTo(p.x,p.y);fx.lineTo(p.x-p.vx*2.5,p.y-p.vy*2.5);fx.stroke()}
+ if(finale&&t-last>(calm?1800:650)){last=t;firework()}
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);start();
+</script>
+</body>
+</html>
